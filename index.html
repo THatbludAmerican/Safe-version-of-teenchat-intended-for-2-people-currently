@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-card">
+        <div>
+          <p class="eyebrow">Static social sandbox</p>
+          <h1>PulseBoard</h1>
+        </div>
+        <button id="themeToggle" class="ghost-button" type="button" aria-label="Toggle theme">Theme</button>
+      </div>
+
+      <section class="panel identity-panel">
+        <div class="panel-header">
+          <h2>You</h2>
+          <span class="status-dot online"></span>
+        </div>
+        <label class="stack-field">
+          <span>Display name</span>
+          <input id="displayNameInput" type="text" maxlength="24" placeholder="Your name">
+        </label>
+        <label class="stack-field">
+          <span>Username</span>
+          <input id="usernameInput" type="text" maxlength="24" placeholder="username">
+        </label>
+      </section>
+
+      <section class="panel room-panel">
+        <div class="panel-header">
+          <h2>Rooms</h2>
+          <button id="createRoomBtn" class="ghost-button" type="button">New</button>
+        </div>
+        <div class="room-controls">
+          <input id="roomIdInput" type="text" placeholder="Room ID">
+          <button id="joinRoomBtn" class="primary-button" type="button">Join</button>
+        </div>
+        <div class="room-meta">
+          <div>
+            <span class="meta-label">Current room</span>
+            <strong id="currentRoomLabel">-</strong>
+          </div>
+          <button id="copyInviteBtn" class="ghost-button" type="button">Copy invite</button>
+        </div>
+        <div class="room-actions">
+          <button id="clearRoomBtn" class="warning-button" type="button">Clear history</button>
+          <button id="quickInviteBtn" class="ghost-button" type="button">Invite friend</button>
+        </div>
+      </section>
+
+      <section class="panel friends-panel">
+        <div class="panel-header">
+          <h2>Friends</h2>
+          <button id="addFriendBtn" class="primary-button" type="button">Add</button>
+        </div>
+        <div id="friendsList" class="friends-list"></div>
+      </section>
+
+      <section class="panel notifications-panel">
+        <div class="panel-header">
+          <h2>Invites</h2>
+          <span id="pendingInviteCount" class="pill">0</span>
+        </div>
+        <div id="notificationList" class="notification-list"></div>
+      </section>
+
+      <section class="panel nav-panel">
+        <div class="panel-header">
+          <h2>Workspace</h2>
+        </div>
+        <nav id="toolNav" class="tool-nav">
+          <button class="tool-tab active" data-view="chat" type="button">Chat</button>
+          <button class="tool-tab" data-view="calculator" type="button">Calculator</button>
+          <button class="tool-tab" data-view="converter" type="button">Converter</button>
+          <button class="tool-tab" data-view="solver" type="button">Equation</button>
+          <button class="tool-tab" data-view="coordinates" type="button">Coordinates</button>
+          <button class="tool-tab" data-view="tictactoe" type="button">Tic-Tac-Toe</button>
+          <button class="tool-tab" data-view="rps" type="button">RPS</button>
+          <button class="tool-tab" data-view="guessing" type="button">Guessing</button>
+        </nav>
+      </section>
+    </aside>
+
+    <main class="main-stage">
+      <section class="hero-strip">
+        <div>
+          <p class="eyebrow">Live room activity</p>
+          <h2 id="heroTitle">Chat + mini-app collaboration without a backend</h2>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="meta-label">Messages</span>
+            <strong id="messageCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="meta-label">Online now</span>
+            <strong id="onlineCount">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section id="chatView" class="view-panel active">
+        <div class="content-grid">
+          <article class="panel chat-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Room conversation</h2>
+                <p class="panel-copy">Use `/clear`, `/leave`, or `/invite @username` in the message box.</p>
+              </div>
+              <span id="typingIndicator" class="typing-indicator">Nobody is typing</span>
+            </div>
+            <div id="messageSearchTags" class="search-tags"></div>
+            <label class="search-box">
+              <span>Search messages</span>
+              <input id="messageSearchInput" type="search" placeholder="Find text, user, or emoji">
+            </label>
+            <div id="messages" class="messages"></div>
+            <form id="messageForm" class="message-form">
+              <input id="messageInput" type="text" maxlength="240" placeholder="Write a message">
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+          </article>
+
+          <aside class="panel users-panel">
+            <div class="panel-header">
+              <h2>Active users</h2>
+            </div>
+            <div id="activeUsers" class="active-users"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="calculatorView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Calculator</h2>
+              <p class="panel-copy">Quick arithmetic with local history.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="math" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div>
+              <label class="stack-field">
+                <span>Expression</span>
+                <input id="calculatorInput" type="text" placeholder="(3 + 4) * 5 / 2">
+              </label>
+              <div class="row-actions">
+                <button id="calculateBtn" class="primary-button" type="button">Calculate</button>
+                <button id="clearCalcHistoryBtn" class="ghost-button" type="button">Clear history</button>
+              </div>
+              <div id="calculatorResult" class="result-card">Result will appear here.</div>
+            </div>
+            <div>
+              <h3>History</h3>
+              <div id="calculatorHistory" class="history-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="converterView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Unit converter</h2>
+              <p class="panel-copy">Temperature, distance, and weight.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="math" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid converter-grid">
+            <label class="stack-field">
+              <span>Category</span>
+              <select id="converterCategory"></select>
+            </label>
+            <label class="stack-field">
+              <span>Value</span>
+              <input id="converterValue" type="number" step="any" value="1">
+            </label>
+            <label class="stack-field">
+              <span>From</span>
+              <select id="converterFrom"></select>
+            </label>
+            <label class="stack-field">
+              <span>To</span>
+              <select id="converterTo"></select>
+            </label>
+          </div>
+          <div id="converterResult" class="result-card"></div>
+        </div>
+      </section>
+
+      <section id="solverView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Linear solver</h2>
+              <p class="panel-copy">Solve equations like `2x + 5 = 11`.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="math" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div>
+              <label class="stack-field">
+                <span>Equation</span>
+                <input id="equationInput" type="text" placeholder="2x + 5 = 11">
+              </label>
+              <button id="solveEquationBtn" class="primary-button" type="button">Solve</button>
+            </div>
+            <div id="equationResult" class="result-card">Solution details will appear here.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="coordinatesView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Coordinate visualizer</h2>
+              <p class="panel-copy">Plot points, toggle guides, and export coordinates.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="coordinates" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div>
+              <div class="row-actions">
+                <label class="stack-field inline-toggle">
+                  <input id="showGridToggle" type="checkbox" checked>
+                  <span>Grid lines</span>
+                </label>
+                <label class="stack-field inline-toggle">
+                  <input id="showAxisToggle" type="checkbox" checked>
+                  <span>Axis labels</span>
+                </label>
+              </div>
+              <form id="pointForm" class="point-form">
+                <input id="pointXInput" type="number" step="any" placeholder="x">
+                <input id="pointYInput" type="number" step="any" placeholder="y">
+                <button class="primary-button" type="submit">Add point</button>
+              </form>
+              <div class="row-actions">
+                <button id="exportPointsBtn" class="ghost-button" type="button">Export JSON</button>
+                <button id="clearPointsBtn" class="warning-button" type="button">Clear points</button>
+              </div>
+              <div id="pointsList" class="history-list"></div>
+            </div>
+            <div>
+              <canvas id="coordinateCanvas" width="520" height="360"></canvas>
+              <div id="coordinateStatus" class="result-card">Hover over the canvas to inspect coordinates.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tictactoeView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Tic-Tac-Toe</h2>
+              <p class="panel-copy">Turn-based, room-persistent play.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="game" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div id="ticTacToeBoard" class="tic-board"></div>
+            <div>
+              <div id="ticTacToeStatus" class="result-card"></div>
+              <button id="resetTicTacToeBtn" class="primary-button" type="button">Reset board</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rpsView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Rock Paper Scissors</h2>
+              <p class="panel-copy">Best-of-5 against a local challenger.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="game" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div class="rps-buttons">
+              <button class="primary-button rps-choice" data-choice="rock" type="button">Rock</button>
+              <button class="primary-button rps-choice" data-choice="paper" type="button">Paper</button>
+              <button class="primary-button rps-choice" data-choice="scissors" type="button">Scissors</button>
+            </div>
+            <div>
+              <div id="rpsStatus" class="result-card"></div>
+              <button id="resetRpsBtn" class="ghost-button" type="button">Reset match</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="guessingView" class="view-panel">
+        <div class="panel app-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Number guessing</h2>
+              <p class="panel-copy">Guess a secret number with hot/cold hints.</p>
+            </div>
+            <button class="ghost-button invite-activity-btn" data-activity="game" type="button">Invite friend</button>
+          </div>
+          <div class="app-grid two-col">
+            <div>
+              <label class="stack-field">
+                <span>Choose secret (1-100)</span>
+                <input id="secretNumberInput" type="number" min="1" max="100" placeholder="42">
+              </label>
+              <button id="setSecretBtn" class="ghost-button" type="button">Set secret</button>
+            </div>
+            <div>
+              <label class="stack-field">
+                <span>Guess</span>
+                <input id="guessInput" type="number" min="1" max="100" placeholder="50">
+              </label>
+              <div class="row-actions">
+                <button id="submitGuessBtn" class="primary-button" type="button">Guess</button>
+                <button id="resetGuessBtn" class="ghost-button" type="button">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div id="guessStatus" class="result-card"></div>
+          <div id="guessHistory" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="friendModal" class="modal">
+    <form method="dialog" class="modal-card" id="friendForm">
+      <div class="panel-header">
+        <h2 id="friendModalTitle">Add friend</h2>
+        <button class="ghost-button" type="submit">Close</button>
+      </div>
+      <input id="friendIdInput" type="hidden">
+      <label class="stack-field">
+        <span>Name</span>
+        <input id="friendNameInput" type="text" maxlength="32" required>
+      </label>
+      <label class="stack-field">
+        <span>Username</span>
+        <input id="friendUsernameInput" type="text" maxlength="24" required>
+      </label>
+      <label class="stack-field">
+        <span>Notes / tags</span>
+        <textarea id="friendNotesInput" rows="3" maxlength="120" placeholder="college buddy, puzzle night"></textarea>
+      </label>
+      <div class="row-actions">
+        <button id="saveFriendBtn" class="primary-button" value="default" type="submit">Save friend</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="inviteModal" class="modal">
+    <form method="dialog" class="modal-card invite-modal-card">
+      <div class="panel-header">
+        <div>
+          <h2 id="inviteModalTitle">Invite friends</h2>
+          <p id="inviteModalCopy" class="panel-copy"></p>
+        </div>
+        <button class="ghost-button" type="submit">Close</button>
+      </div>
+      <div id="inviteFriendOptions" class="invite-options"></div>
+      <div class="row-actions">
+        <button id="sendInviteBtn" class="primary-button" value="default" type="button">Send invite</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="messageTemplate">
+    <article class="message-card">
+      <div class="message-head">
+        <div>
+          <strong class="message-author"></strong>
+          <span class="message-username"></span>
+        </div>
+        <time class="message-time"></time>
+      </div>
+      <p class="message-body"></p>
+      <div class="message-reactions"></div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
